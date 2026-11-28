@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Startup Kit — Airline Flight Delay Prediction &amp; A* Rebooking Warehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- 1. FIGMA FRAME 33:1211 — Nav/M (Top Sticky Bar jumping to each Canvas)  -->
+  <!-- ======================================================================= -->
+  <header class="figma-nav" data-node-id="33:1211">
+    <a href="#top" class="figma-logo-link" data-node-id="29:1094">
+      <img src="/assets/logo.png" alt="Logo" width="38" height="38" class="figma-logo-img" />
+    </a>
+
+    <nav id="mainNavPill" class="figma-nav-pill" data-node-id="29:1095">
+      <a href="#canvas-overview" class="nav-link active">
+        <span>1. Site Overview &amp; Hotspots</span>
+        <img src="/assets/caret-down.svg" alt="" width="14" height="14" />
+      </a>
+      <a href="#canvas-astar" class="nav-link">
+        <span>2. A* Rebooking Canvas</span>
+      </a>
+      <a href="#canvas-predict" class="nav-link">
+        <span>3. Weather Delay ML</span>
+        <img src="/assets/caret-down.svg" alt="" width="14" height="14" />
+      </a>
+      <a href="#canvas-spatial" class="nav-link">
+        <span>4. Spatial R-Tree &amp; Audit</span>
+      </a>
+      <a href="#bento-section" class="nav-link">
+        <span>Bento &amp; Features</span>
+      </a>
+    </nav>
+
+    <div class="nav-right-controls">
+      <div class="figma-cta-outer" data-node-id="33:1214">
+        <div id="mysqlBadge" class="figma-cta-purple" data-node-id="29:1078">
+          <span>MySQL 8.0 Live</span>
+        </div>
+      </div>
+      <button id="btnNavToggle" class="btn-nav-toggle" aria-label="Toggle Navigation Menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 2. FIGMA FRAME 33:2112 — Hero + CANVAS 1 (ONLY Site Overview & Hotspots)-->
+  <!-- ======================================================================= -->
+  <section id="top" class="figma-hero" data-node-id="33:2112">
+    <!-- Concentric Orbital Radar Circles & Purple Radial Glows -->
+    <div class="hero-circles" aria-hidden="true" data-node-id="33:2230">
+      <div class="circle-ring ring-outer"></div>
+      <div class="circle-ring ring-mid"></div>
+      <div class="circle-ring ring-inner"></div>
+      <div class="circle-node"></div>
+      <div class="hero-blur-large"></div>
+      <div class="hero-blur-core"></div>
+    </div>
+
+    <!-- Badge/M (33:1229) -->
+    <div class="figma-badge-m" data-node-id="33:1229">
+      <span class="figma-badge-s" data-node-id="29:1083">NEW</span>
+      <span class="figma-badge-text">Medallion Lakehouse &amp; Closed-Loop A* Rebooking</span>
+    </div>
+
+    <!-- Heading 1 (1:5) -->
+    <h1 class="figma-h1" data-node-id="1:5">
+      Predict delays.<br />Rebook with AI.
+    </h1>
+
+    <!-- Body L Subtitle (1:6) -->
+    <p class="figma-hero-body" data-node-id="1:6">
+      Elevate airline operations effortlessly with AI, where US DOT flights, OurAirports coordinates, and NOAA weather meet closed-loop A* passenger rebooking.
+    </p>
+
+    <!-- Double-framed White CTA S (15:18 + 15:54) -->
+    <div class="figma-hero-cta-frame" data-node-id="15:18">
+      <a href="#canvas-overview" class="figma-cta-white" data-node-id="15:54">Explore Warehouse</a>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- CANVAS 1 (Hero macOS Window 15:4) — ONLY SITE OVERVIEW & HOTSPOTS     -->
+    <!-- ===================================================================== -->
+    <div id="canvas-overview" class="figma-app-outer" data-node-id="15:4">
+      <div class="figma-app-inner" data-node-id="1:7">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="app-sidebar">
+          <div>
+            <div class="window-dots">
+              <span class="wdot wdot-red"></span>
+              <span class="wdot wdot-yellow"></span>
+              <span class="wdot wdot-green"></span>
+            </div>
+
+            <div class="sidebar-section-label">ACTIVE CANVAS</div>
+            <div class="sidebar-menu">
+              <a href="#canvas-overview" class="side-item active">
+                <img src="/assets/icon-gauge.png" alt="" width="16" height="16" />
+                <span>Site Overview &amp; Hotspots</span>
+              </a>
+            </div>
+
+            <div class="sidebar-section-label" style="margin-top:20px;">JUMP TO DEDICATED CANVASES</div>
+            <div class="sidebar-menu">
+              <a href="#canvas-astar" class="side-item">
+                <img src="/assets/icon-sparkle.png" alt="" width="16" height="16" />
+                <span>A* Rebooking Canvas ↓</span>
+              </a>
+              <a href="#canvas-predict" class="side-item">
+                <img src="/assets/icon-target.png" alt="" width="16" height="16" />
+                <span>Weather Delay ML Canvas ↓</span>
+              </a>
+              <a href="#canvas-spatial" class="side-item">
+                <img src="/assets/icon-list-checks.png" alt="" width="16" height="16" />
+                <span>Spatial R-Tree &amp; Audit ↓</span>
+              </a>
+            </div>
+
+            <!-- Selected Airport Inspector Card inside Sidebar -->
+            <div id="selectedAirportCard" class="sidebar-airport-card">
+              <div class="sac-tag">SNOWFLAKE HUB INSPECTOR</div>
+              <div class="sac-code" id="sacCode">LGA — LaGuardia Airport</div>
+              <div class="sac-loc" id="sacLoc">New York, NY · Northeast (Coastal)</div>
+              <div class="sac-metrics">
+                <div><span>Departures</span><strong id="sacDep">966</strong></div>
+                <div><span>Avg Dep Delay</span><strong id="sacDel">9.41 min</strong></div>
+                <div><span>On-Time Rate</span><strong id="sacOtp">78.34%</strong></div>
+                <div><span>Cancel Rate</span><strong id="sacCan">1.24%</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-credits">
+            <div class="credit-title">FAST-NUCES Karachi · BDS-5B</div>
+            <div class="credit-names">24K-2524 Waqar Nadeem<br />24K-2544 Ashhad Pervaiz</div>
+            <div class="credit-db">MySQL 8.0 · 13 Tables · 569K Rows</div>
+          </div>
+        </aside>
+
+        <!-- RIGHT MAIN WORKSPACE (ONLY SITE OVERVIEW & HOTSPOTS) -->
+        <div class="app-main">
+          <!-- Top App Bar -->
+          <div class="app-topbar">
+            <div class="topbar-left">
+              <button id="btnToggleSidebar" class="btn-sidebar-toggle" title="Toggle Sidebar / Full-Width Mode">☰</button>
+              <div>
+                <div class="app-view-title">Site Overview &amp; Spatial Delay Hotspots</div>
+                <div class="app-view-url">mysql://localhost:3306/airline_dwh · Operations Mart (<code>fact_flight_operations</code>)</div>
+              </div>
+            </div>
+            <div class="app-topbar-right">
+              <div id="activeFilterPill" class="date-pill">📅 All Months · All Carriers · All 31 Hubs · All Weather → 119,976 Flights</div>
+              <img src="/assets/logo.png" alt="" width="32" height="32" class="topbar-orb" />
+            </div>
+          </div>
+
+          <!-- Global Slicers Row (Single Aligned Row) -->
+          <div class="app-slicers">
+            <div class="slicer-item">
+              <label for="slicerMonth">Month (<code>Dim_Date</code>)</label>
+              <select id="slicerMonth"><option value="ALL">All 12 Months</option></select>
+            </div>
+            <div class="slicer-item">
+              <label for="slicerAirline">Airline (<code>Dim_Airline</code>)</label>
+              <select id="slicerAirline"><option value="ALL">All Carriers</option></select>
+            </div>
+            <div class="slicer-item">
+              <label for="slicerAirport">Origin Hub (<code>Dim_Airport</code>)</label>
+              <select id="slicerAirport"><option value="ALL">All 31 Hubs</option></select>
+            </div>
+            <div class="slicer-item">
+              <label for="slicerSeverity">NOAA Weather (<code>Dim_Weather</code>)</label>
+              <select id="slicerSeverity"><option value="ALL">All Severities</option></select>
+            </div>
+            <button id="btnResetSlicers" class="btn-slicer-reset">Reset Filters</button>
+          </div>
+
+          <!-- 5 Headline Proposal KPI Strip -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">On-Time Rate (&lt;15m)</span>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiOnTime">80.42%</span>
+                <span class="kpi-delta delta-pos">+5.6%</span>
+              </div>
+              <span class="kpi-sub" id="kpiFlightsSub">119,976 flights</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Avg Arrival Delay</span>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiAvgDelay">4.19 min</span>
+                <span class="kpi-delta delta-pos">Operated</span>
+              </div>
+              <span class="kpi-sub" id="kpiDepDelaySub">Avg Dep Delay: 7.93 min</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Cancellation Rate</span>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiCancelRate">0.85%</span>
+                <span class="kpi-delta delta-neg">-0.3%</span>
+              </div>
+              <span class="kpi-sub" id="kpiDisruptedSub">6,362 disrupted</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Weather Delay Share</span>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiWxShare">8.32%</span>
+                <span class="kpi-delta delta-neutral">NOAA/DOT</span>
+              </div>
+              <span class="kpi-sub">Direct weather share</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Mean A* Time Saved</span>
+              <div class="kpi-val-row">
+                <span class="kpi-value" id="kpiAstarSaved">212.2 min</span>
+                <span class="kpi-delta delta-pos">Rank #1</span>
+              </div>
+              <span class="kpi-sub">Beneficial rebookings</span>
+            </div>
+          </div>
+
+          <!-- Row 1: Spatial Delay Hotspot Map + Top Delay Causes by Carrier -->
+          <div class="app-grid-2">
+            <div class="app-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Spatial Delay Hotspot Map (<code>Dim_Airport → Dim_Location &amp; Dim_Weather_Zone</code>)</h3>
+                  <p>Bubble size = departures · Glow color = avg departure delay · Click any hub to inspect Snowflake attributes</p>
+                </div>
+              </div>
+              <div id="hotspotMap" class="svg-map-canvas"></div>
+            </div>
+
+            <div class="app-panel">
+              <div class="panel-header">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <h3>Top Delay Causes by Operating Carrier</h3>
+                    <p>Delay minutes per operated flight split across the 5 US DOT delay causes</p>
+                  </div>
+                  <div class="legend-inline">
+                    <span><i class="dot" style="background:#a855f7"></i>Carrier</span>
+                    <span><i class="dot" style="background:#f97316"></i>Weather</span>
+                    <span><i class="dot" style="background:#38bdf8"></i>NAS</span>
+                    <span><i class="dot" style="background:#10b981"></i>Security</span>
+                    <span><i class="dot" style="background:#ec4899"></i>Late Aircraft</span>
+                  </div>
+                </div>
+              </div>
+              <div id="airlineCauseBars" class="bars-container"></div>
+            </div>
+          </div>
+
+          <!-- Row 2: Full-Width Seasonal Heatmap Matrix -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Airline × Month Arrival Delay Matrix (mins)</h3>
+                <p>Seasonal bottleneck heatmap across all 12 calendar months and operating carriers</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table id="heatmapTable" class="matrix-table"></table>
+            </div>
+          </div>
+
+          <!-- Row 3: Full-Width 4-Card NOAA Weather Severity Row -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Silver Lakehouse UTC Weather Severity Impact</h3>
+                <p>Flights joined with origin &amp; destination hourly NOAA observations in UTC (<code>stg_flights ⋈ stg_weather</code>)</p>
+              </div>
+            </div>
+            <div id="weatherImpactBox" class="wx-grid-4"></div>
+          </div>
+
+          <!-- Row 4: Full-Width Filtered Spatial Hotspot Records Table -->
+          <div class="app-panel">
+            <div class="panel-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3>Filtered Origin Hub &amp; Spatial Delay Hotspot Records (<span id="hotspotRecordCount">31</span> Hubs)</h3>
+                <p>Snowflake roll-up across <code>fact_flight_operations ⋈ dim_airport ⋈ dim_location ⋈ dim_weather_zone</code> · Click any row to filter or reset</p>
+              </div>
+            </div>
+            <div class="table-scroll" style="max-height:320px;overflow-y:auto;">
+              <table class="data-table" id="hotspotRecordsTable">
+                <thead>
+                  <tr>
+                    <th>IATA</th>
+                    <th>Airport Name</th>
+                    <th>City, State (<code>Dim_Location</code>)</th>
+                    <th>NOAA Climate Region (<code>Dim_Weather_Zone</code>)</th>
+                    <th>Coastal</th>
+                    <th>Departures</th>
+                    <th>On-Time Rate</th>
+                    <th>Avg Dep Delay</th>
+                    <th>Avg Arr Delay</th>
+                    <th>Cancel Rate</th>
+                    <th>Severe Wx %</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 3. DEDICATED CANVAS 2 — LIVE A* REBOOKING ENGINE + MYSQL WRITE-BACK     -->
+  <!-- ======================================================================= -->
+  <section id="canvas-astar" class="dedicated-section">
+    <div class="section-intro">
+      <div class="figma-badge-m">
+        <span class="figma-badge-s">A* AI</span>
+        <span class="figma-badge-text">Closed-Loop Passenger Rebooking Engine &amp; MySQL Write-Back</span>
+      </div>
+      <h2 class="section-h2">K-Best A* Route Generator.</h2>
+      <p class="section-sub-p">
+        Evaluates <code>f(n) = g(n) + h(n)</code> across the Gold route network — combining scheduled block duration, 45-minute layover buffer, historical route delay penalty, and the admissible Haversine great-circle heuristic — then writes top itineraries back to <code>airline_dwh.fact_rebooking_routes</code>.
+      </p>
+    </div>
+
+    <div class="canvas-shell">
+      <div class="canvas-topbar">
+        <div class="window-dots">
+          <span class="wdot wdot-red"></span>
+          <span class="wdot wdot-yellow"></span>
+          <span class="wdot wdot-green"></span>
+        </div>
+        <div class="canvas-title">Canvas 02 · Closed-Loop A* Search &amp; Rebooking Mart (<code>dw.fact_rebooking_routes</code>)</div>
+        <div class="date-pill">⚡ Admissible Haversine Heuristic · Top-3 Multi-Leg Search</div>
+      </div>
+
+      <div class="canvas-body">
+        <div class="app-grid-2">
+          <!-- Left: A* Controls & Ranked Route Cards -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <h3>Configure Disrupted Flight or Custom Scenario</h3>
+              <p>Select an actual disrupted flight from <code>fact_flight_operations</code> or configure any Origin → Destination pair</p>
+            </div>
+
+            <div class="form-group">
+              <label for="disruptedSelect">Load Disrupted Flight from Warehouse</label>
+              <select id="disruptedSelect">
+                <option value="">— Custom Origin / Destination Scenario —</option>
+              </select>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="astarOrigin">Origin Hub</label>
+                <select id="astarOrigin"></select>
+              </div>
+              <div class="form-group">
+                <label for="astarDest">Destination Hub</label>
+                <select id="astarDest"></select>
+              </div>
+              <div class="form-group">
+                <label for="astarAirline">Excluded Direct Carrier</label>
+                <select id="astarAirline"></select>
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="astarType">Disruption Type</label>
+                <select id="astarType">
+                  <option value="Delayed">Delayed (&ge;60 min)</option>
+                  <option value="Cancelled">Cancelled (720 min equiv.)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="astarDelayMin">Original Arrival Delay (min)</label>
+                <input type="number" id="astarDelayMin" value="195" min="60" max="1440" />
+              </div>
+              <div class="form-group">
+                <label for="astarMaxLegs">Max Flight Legs</label>
+                <select id="astarMaxLegs">
+                  <option value="3" selected>Up to 3 Legs (2 Stops)</option>
+                  <option value="2">Up to 2 Legs (1 Stop)</option>
+                  <option value="1">Direct Alternate Carrier (1 Leg)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnRunAstar" class="btn-figma-purple">⚡ Run K-Best A* Search</button>
+              <button id="btnCommitAstar" class="btn-figma-white">💾 Commit Top-K Routes to MySQL Rebooking Mart</button>
+            </div>
+
+            <div id="commitToast" class="toast hidden"></div>
+            <div id="astarResultsCards" class="astar-cards"></div>
+          </div>
+
+          <!-- Right: Interactive Multi-Hop A* SVG Aviation Map + Formula Breakdown -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <h3>Interactive Multi-Hop A* Flight Route Map</h3>
+              <p>Dashed red = disrupted direct flight · Solid glowing arcs = Rank #1 (Emerald), Rank #2 (Violet), Rank #3 (Amber)</p>
+            </div>
+            <div id="astarMap" class="svg-map-canvas"></div>
+            <div id="astarFormulaBox" class="formula-box"></div>
+          </div>
+        </div>
+
+        <!-- Bottom: Live Customer Service Rebooking Mart Ledger -->
+        <div class="app-panel">
+          <div class="panel-header">
+            <h3>Customer Service A* Rebooking Mart Ledger (<code>fact_rebooking_routes</code>)</h3>
+            <p>Live MySQL 8.0 warehouse records — newly committed itineraries appear at the top immediately</p>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="rebookingLedgerTable">
+              <thead>
+                <tr>
+                  <th>Rebooking SK</th>
+                  <th>Disrupted Flight SK</th>
+                  <th>Type</th>
+                  <th>Rank</th>
+                  <th>Origin → Dest</th>
+                  <th>Orig. Carrier</th>
+                  <th>A* Route Path</th>
+                  <th>Airline Path</th>
+                  <th>Legs</th>
+                  <th>Est. Travel</th>
+                  <th>A* Cost f(n)</th>
+                  <th>Orig. Delay</th>
+                  <th>Time Saved</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 4. DEDICATED CANVAS 3 — PRE-DEPARTURE WEATHER DELAY ML SIMULATOR        -->
+  <!-- ======================================================================= -->
+  <section id="canvas-predict" class="dedicated-section">
+    <div class="section-intro">
+      <div class="figma-badge-m">
+        <span class="figma-badge-s">ML AI</span>
+        <span class="figma-badge-text">HistGradientBoosting Pre-Departure Risk Classifier</span>
+      </div>
+      <h2 class="section-h2">Weather Delay ML Simulator.</h2>
+      <p class="section-sub-p">
+        Simulate real-time NOAA hourly weather forecasts at Origin and Destination before departure to predict arrival delay probability, classify risk bands, and pre-emptively trigger A* passenger rebooking.
+      </p>
+    </div>
+
+    <div class="canvas-shell">
+      <div class="canvas-topbar">
+        <div class="window-dots">
+          <span class="wdot wdot-red"></span>
+          <span class="wdot wdot-yellow"></span>
+          <span class="wdot wdot-green"></span>
+        </div>
+        <div class="canvas-title">Canvas 03 · Pre-Departure Delay Prediction Engine (<code>dw.fact_delay_predictions</code>)</div>
+        <div class="date-pill">🔮 Temporal Split · 9M Train / 3M Test</div>
+      </div>
+
+      <div class="canvas-body">
+        <div class="app-grid-2">
+          <!-- Left: Schedule & NOAA Weather Controls -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <h3>Flight Schedule &amp; Hourly NOAA Weather Parameters</h3>
+              <p>Adjust wind speed, visibility, precipitation, temperature, and extreme weather flags</p>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="predAirline">Operating Carrier</label>
+                <select id="predAirline"></select>
+              </div>
+              <div class="form-group">
+                <label for="predOrigin">Origin Hub</label>
+                <select id="predOrigin"></select>
+              </div>
+              <div class="form-group">
+                <label for="predDest">Destination Hub</label>
+                <select id="predDest"></select>
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="predMonth">Month</label>
+                <select id="predMonth"></select>
+              </div>
+              <div class="form-group">
+                <label for="predDow">Day of Week (1=Mon..7=Sun)</label>
+                <input type="number" id="predDow" value="5" min="1" max="7" />
+              </div>
+              <div class="form-group">
+                <label for="predHour">Local Departure Hour (5..22)</label>
+                <input type="number" id="predHour" value="18" min="0" max="23" />
+              </div>
+            </div>
+
+            <div class="sub-divider">Origin Airport Hourly NOAA Forecast</div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>Origin Wind Speed: <strong id="lblOWind">22</strong> knots</label>
+                <input type="range" id="predOWind" min="0" max="55" step="1" value="22" />
+              </div>
+              <div class="form-group">
+                <label>Origin Visibility: <strong id="lblOVis">3.5</strong> miles</label>
+                <input type="range" id="predOVis" min="0.2" max="10" step="0.2" value="3.5" />
+              </div>
+              <div class="form-group">
+                <label>Origin Precipitation: <strong id="lblOPrecip">4.0</strong> mm</label>
+                <input type="range" id="predOPrecip" min="0" max="25" step="0.5" value="4.0" />
+              </div>
+              <div class="form-group">
+                <label>Origin Temperature: <strong id="lblOTemp">21</strong> °C</label>
+                <input type="range" id="predOTemp" min="-20" max="42" step="1" value="21" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="predOExt" />
+              <span>Extreme Weather Alert at Origin (Thunderstorm / Blizzard / Dense Fog Flag = 1)</span>
+            </label>
+
+            <div class="sub-divider">Destination Airport Hourly NOAA Forecast</div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label>Dest Wind: <strong id="lblDWind">12</strong> kt</label>
+                <input type="range" id="predDWind" min="0" max="55" step="1" value="12" />
+              </div>
+              <div class="form-group">
+                <label>Dest Visibility: <strong id="lblDVis">8.0</strong> mi</label>
+                <input type="range" id="predDVis" min="0.2" max="10" step="0.2" value="8.0" />
+              </div>
+              <div class="form-group">
+                <label>Dest Precip: <strong id="lblDPrecip">0.5</strong> mm</label>
+                <input type="range" id="predDPrecip" min="0" max="25" step="0.5" value="0.5" />
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnRunPredict" class="btn-figma-purple">🔮 Predict Delay Probability</button>
+              <button id="btnPresetStorm" class="btn-slicer-reset">🌩 Load Severe Thunderstorm Preset</button>
+              <button id="btnPresetClear" class="btn-slicer-reset">☀ Load Clear Morning Preset</button>
+            </div>
+          </div>
+
+          <!-- Right: Real-Time Prediction Output -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <h3>Real-Time ML Prediction &amp; Dispatch Decision Support</h3>
+              <p>Outputs delay probability, risk band, NOAA severity breakdown, and 1-click handoff to Canvas 02 (A*)</p>
+            </div>
+            <div id="predictOutputBox" class="predict-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 5. DEDICATED CANVAS 4 — MYSQL R-TREE SPATIAL EXPLORER & WAREHOUSE AUDIT -->
+  <!-- ======================================================================= -->
+  <section id="canvas-spatial" class="dedicated-section">
+    <div class="section-intro">
+      <div class="figma-badge-m">
+        <span class="figma-badge-s">R-TREE</span>
+        <span class="figma-badge-text">MySQL 8.0 InnoDB Spatial Index &amp; Medallion Telemetry</span>
+      </div>
+      <h2 class="section-h2">Spatial R-Tree &amp; Warehouse Audit.</h2>
+      <p class="section-sub-p">
+        Query nearby alternate airports around any disrupted hub using <code>ST_Distance_Sphere</code> on <code>dim_airport.geom_point (POINT SRID 4326)</code>, inspect live row counts across all 13 MySQL tables, and browse the generated EDA figures.
+      </p>
+    </div>
+
+    <div class="canvas-shell">
+      <div class="canvas-topbar">
+        <div class="window-dots">
+          <span class="wdot wdot-red"></span>
+          <span class="wdot wdot-yellow"></span>
+          <span class="wdot wdot-green"></span>
+        </div>
+        <div class="canvas-title">Canvas 04 · MySQL 8.0 Spatial R-Tree (<code>idx_dim_airport_geom_rtree</code>) &amp; Data Quality Audit</div>
+        <div class="date-pill">📍 POINT SRID 4326 · 13 MySQL Tables</div>
+      </div>
+
+      <div class="canvas-body">
+        <div class="app-grid-2">
+          <!-- Left: Spatial Query Controls, Map, SQL & Results Table -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <h3>MySQL 8.0 Spatial R-Tree (<code>ST_Distance_Sphere</code>) Alternate Airport Finder</h3>
+              <p>Finds alternate origin/destination hubs within a great-circle radius of a disrupted airport</p>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="spatialHub">Disrupted Hub Airport</label>
+                <select id="spatialHub"></select>
+              </div>
+              <div class="form-group">
+                <label>Search Radius: <strong id="lblSpatialRadius">350</strong> km</label>
+                <input type="range" id="spatialRadius" min="100" max="900" step="25" value="350" />
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end;">
+                <button id="btnRunSpatial" class="btn-figma-purple" style="width:100%">📍 Execute Spatial Query</button>
+              </div>
+            </div>
+
+            <div id="spatialMap" class="svg-map-canvas"></div>
+            <pre id="spatialSqlBox" class="sql-box"></pre>
+            <div class="table-scroll" style="margin-top:12px;">
+              <table class="data-table" id="spatialResultsTable">
+                <thead>
+                  <tr>
+                    <th>Alternate</th>
+                    <th>Airport Name</th>
+                    <th>City, State</th>
+                    <th>NOAA Climate Region</th>
+                    <th>Coastal</th>
+                    <th>Distance</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Live Table Row Counts, DQ Audit & 6 EDA Figures -->
+          <div class="app-panel">
+            <div class="panel-header">
+              <h3>Warehouse Table Row Counts, Staging DQ Quarantine &amp; EDA Gallery</h3>
+              <p>Live row counts across Staging, Snowflake Dimensions, Operations Mart &amp; Rebooking Mart</p>
+            </div>
+            <div id="warehouseAuditBox"></div>
+            <div class="sub-divider" style="margin-top:18px;">Generated Publication Figures (<code>reports/figures/*.png</code> — Click to Enlarge)</div>
+            <div class="figures-grid">
+              <a href="/figures/01_delays_by_airline.png" target="_blank"><img src="/figures/01_delays_by_airline.png" alt="Delays by Airline" /></a>
+              <a href="/figures/02_delays_by_airport_hotspot.png" target="_blank"><img src="/figures/02_delays_by_airport_hotspot.png" alt="Airport Hotspots" /></a>
+              <a href="/figures/03_delays_by_month_heatmap.png" target="_blank"><img src="/figures/03_delays_by_month_heatmap.png" alt="Monthly Heatmap" /></a>
+              <a href="/figures/04_delay_causes_stacked.png" target="_blank"><img src="/figures/04_delay_causes_stacked.png" alt="Delay Causes" /></a>
+              <a href="/figures/05_weather_vs_delay.png" target="_blank"><img src="/figures/05_weather_vs_delay.png" alt="Weather vs Delay" /></a>
+              <a href="/figures/06_astar_rebooking_impact.png" target="_blank"><img src="/figures/06_astar_rebooking_impact.png" alt="A* Rebooking Impact" /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 6. FIGMA FRAME 33:2115 — Bento Grid Section (with 3D Torus & 3D Cone)   -->
+  <!-- ======================================================================= -->
+  <section id="bento-section" class="figma-bento-section" data-node-id="33:2115">
+    <h2 class="figma-h3" data-node-id="15:55">
+      Harness the power of AI, making flight delay prediction and passenger rebooking intuitive and effective for every operations team.
+    </h2>
+
+    <div class="bento-row bento-row-1" data-node-id="20:110">
+      <div class="bento-narrow" data-node-id="20:103">
+        <div class="bento-3d-wrap">
+          <img src="/assets/torus-3d.png" alt="3D Glass Torus" width="265" height="206" class="bento-3d-img" />
+        </div>
+        <div class="bento-copy">
+          <h4>Closed-Loop A* Rebooking</h4>
+          <p>Evaluates multi-leg itineraries via f(n) = g(n) + h(n) and writes top routes back to MySQL.</p>
+        </div>
+      </div>
+
+      <div class="bento-wide" data-node-id="20:105">
+        <div class="bento-wide-preview">
+          <div class="preview-window-head">
+            <span class="preview-tag">Snowflake Schema · Operations &amp; Rebooking Marts</span>
+            <span class="preview-stat">80.42% On-Time · 212.2 min Mean A* Saved</span>
+          </div>
+          <div class="preview-metric-split">
+            <div class="preview-metric-box">
+              <span class="pm-label">Staged DOT Flights</span>
+              <div class="pm-val">119,976 <small>+100% UTC Wx</small></div>
+              <svg viewBox="0 0 300 75" class="pm-svg">
+                <defs>
+                  <linearGradient id="pGrad1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9855ff" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#9855ff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,58 L45,35 L95,48 L145,22 L195,38 L245,14 L300,28 L300,75 L0,75 Z" fill="url(#pGrad1)"/>
+                <polyline points="0,58 45,35 95,48 145,22 195,38 245,14 300,28" fill="none" stroke="#9855ff" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="preview-metric-box">
+              <span class="pm-label">Snowflake Dimension Hierarchy</span>
+              <ul class="pm-list">
+                <li>◎ <code>dim_airport</code> → <code>dim_location</code> (34 cities/TZ)</li>
+                <li>◎ <code>dim_airport</code> → <code>dim_weather_zone</code> (15 zones)</li>
+                <li>◎ <code>dim_weather_condition</code> (60 severity bands)</li>
+                <li>◎ <code>fact_flight_operations</code> (119,976 flights)</li>
+                <li>◎ <code>fact_rebooking_routes</code> (9,000 A* itineraries)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="bento-wide-fade"></div>
+        <div class="bento-copy">
+          <h4>User-friendly warehouse dashboard</h4>
+          <p>Perform complex delay cause audits, weather joins, and A* route optimizations with a single click.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-row bento-row-2" data-node-id="20:109">
+      <div class="bento-wide" data-node-id="20:108">
+        <div class="bento-wide-preview">
+          <div class="preview-window-head">
+            <span class="preview-tag">NOAA Hourly Weather Impact (271,560 Airport-Hours)</span>
+            <span class="preview-stat">Clear → Moderate → Severe → Extreme</span>
+          </div>
+          <svg viewBox="0 0 620 155" class="pm-svg-wide">
+            <defs>
+              <linearGradient id="pGrad2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8c45ff" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#8c45ff" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,128 L100,115 L210,82 L320,104 L430,52 L530,74 L620,24 L620,155 L0,155 Z" fill="url(#pGrad2)"/>
+            <polyline points="0,128 100,115 210,82 320,104 430,52 530,74 620,24" fill="none" stroke="#a855f7" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div class="bento-wide-fade"></div>
+        <div class="bento-copy">
+          <h4>Visual weather &amp; hotspot reports</h4>
+          <p>Visual insights into how visibility, wind speed, and precipitation impact on-time performance.</p>
+        </div>
+      </div>
+
+      <div class="bento-narrow" data-node-id="20:104">
+        <div class="bento-3d-wrap">
+          <img src="/assets/cone-3d.png" alt="3D Glass Cone" width="234" height="234" class="bento-3d-img" />
+        </div>
+        <div class="bento-copy">
+          <h4>MySQL Spatial R-Tree Index</h4>
+          <p>Automatic ST_Distance_Sphere alternate airport lookups on POINT SRID 4326 coordinates.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 7. FIGMA FRAME 33:2116 — Features 3x3 Grid                              -->
+  <!-- ======================================================================= -->
+  <section id="features-section" class="figma-features" data-node-id="33:2116">
+    <div class="figma-features-inner">
+      <h2 class="figma-h2" data-node-id="20:111">Elevate your<br />airline operations.</h2>
+
+      <div class="features-grid-3x3" data-node-id="22:182">
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-gauge.png" alt="" width="16" height="16" />
+            <h5>Medallion Lakehouse ETL</h5>
+          </div>
+          <p>Immutable Bronze raw archive, UTC-joined Silver flight-weather logs, and Gold route summaries.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-chart-line.png" alt="" width="16" height="16" />
+            <h5>Visual Power BI &amp; Web Reports</h5>
+          </div>
+          <p>Pre-built DAX measures, CSV marts, and interactive spatial delay hotspot maps.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-sparkle.png" alt="" width="16" height="16" />
+            <h5>K-Best A* Route Generator</h5>
+          </div>
+          <p>Admissible Haversine heuristic h(n) guarantees optimal loop-free multi-leg passenger rebooking.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-list-checks.png" alt="" width="16" height="16" />
+            <h5>Staging Data Quality Quarantine</h5>
+          </div>
+          <p>Automatically strips duplicates, nulls -9999 NOAA sentinels, and quarantines unmatched IATA codes.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-target.png" alt="" width="16" height="16" />
+            <h5>Snowflake Dimensional Schema</h5>
+          </div>
+          <p>Normalizes Dim_Airport into Dim_Location (city, state, timezone) and Dim_Weather_Zone.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-bell.svg" alt="" width="16" height="16" />
+            <h5>Pre-Departure Weather Alerts</h5>
+          </div>
+          <p>HistGradientBoosting classifier predicts disruption risk from hourly wind, visibility &amp; precipitation.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-magic-wand.png" alt="" width="16" height="16" />
+            <h5>DST-Aware UTC Standardization</h5>
+          </div>
+          <p>Converts local CRS departure and arrival times across 8 US IANA timezones to UTC.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-cursor-click.png" alt="" width="16" height="16" />
+            <h5>One-Click MySQL Write-Back</h5>
+          </div>
+          <p>Commits ranked A* itineraries directly into fact_rebooking_routes and rebooking_route_legs.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-head">
+            <img src="/assets/icon-files.svg" alt="" width="16" height="16" />
+            <h5>Composite B-Tree &amp; R-Tree Indexes</h5>
+          </div>
+          <p>InnoDB composite B-Tree fact indexes paired with a SPATIAL INDEX on dim_airport(geom_point).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 8. FIGMA FRAME 33:2122 — CTA Card                                       -->
+  <!-- ======================================================================= -->
+  <section class="figma-cta-section" data-node-id="33:2122">
+    <div class="figma-cta-card" data-node-id="22:373">
+      <div class="cta-grid-pattern"></div>
+      <div class="cta-top-glow"></div>
+
+      <h2 class="figma-cta-h2" data-node-id="22:372">
+        AI-driven rebooking<br />for every flight.
+      </h2>
+
+      <div class="figma-cta-form" data-node-id="29:1160">
+        <input id="quickRouteInput" type="text" value="LAX>JFK" placeholder="Enter Origin>Dest (e.g. LAX>JFK)" />
+        <button id="btnQuickRoute" class="figma-cta-white">Run A* Search</button>
+      </div>
+
+      <div class="figma-cta-meta" data-node-id="22:394">
+        <span>MySQL 8.0 Connected</span>
+        <span>·</span>
+        <span>569,052 Warehouse Rows</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 9. FIGMA FRAME 33:2131 — Footer                                         -->
+  <!-- ======================================================================= -->
+  <footer class="figma-footer" data-node-id="33:2131">
+    <div class="footer-left">
+      <img src="/assets/logokit.png" alt="AI Startup Kit" width="138" height="38" />
+      <p class="footer-team">
+        National University of Computer &amp; Emerging Sciences (FAST-NUCES), Karachi Campus<br />
+        Section BDS-5B · <strong>24K-2524 Waqar Nadeem</strong> · <strong>24K-2544 Ashhad Pervaiz</strong>
+      </p>
+      <div class="footer-socials" data-node-id="22:438">
+        <img src="/assets/icon-x.svg" alt="X" width="24" height="24" />
+        <img src="/assets/icon-ig.svg" alt="Instagram" width="24" height="24" />
+        <img src="/assets/icon-yt.svg" alt="YouTube" width="24" height="24" />
+      </div>
+    </div>
+
+    <div class="footer-cols" data-node-id="22:430">
+      <div class="footer-col">
+        <h6>Canvases</h6>
+        <a href="#canvas-overview">1. Site Overview &amp; Hotspots</a>
+        <a href="#canvas-astar">2. A* Rebooking Canvas</a>
+        <a href="#canvas-predict">3. Weather Delay ML Canvas</a>
+        <a href="#canvas-spatial">4. Spatial R-Tree &amp; Audit</a>
+      </div>
+      <div class="footer-col">
+        <h6>AI Components</h6>
+        <a href="#canvas-astar">K-Best A* Search</a>
+        <a href="#canvas-predict">HistGB Delay Model</a>
+        <a href="#canvas-predict">NOAA Weather Sim</a>
+        <a href="#canvas-astar">MySQL Write-Back</a>
+      </div>
+      <div class="footer-col">
+        <h6>Lakehouse</h6>
+        <a href="#features-section">Bronze Raw Archive</a>
+        <a href="#features-section">Silver UTC Joins</a>
+        <a href="#features-section">Gold Route Network</a>
+        <a href="#canvas-spatial">DQ Audit Report</a>
+      </div>
+      <div class="footer-col">
+        <h6>Database &amp; BI</h6>
+        <a href="#canvas-spatial">MySQL 8.0 InnoDB</a>
+        <a href="#canvas-spatial">R-Tree Spatial Index</a>
+        <a href="#features-section">Composite B-Tree</a>
+        <a href="#features-section">Power BI DAX Model</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js?v=6"></script>
+</body>
+</html>

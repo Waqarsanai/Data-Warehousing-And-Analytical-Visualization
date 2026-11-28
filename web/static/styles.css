@@ -1,0 +1,1688 @@
+/* ==========================================================================
+   FIGMA DESIGN-TO-CODE : AI Startup Website UI Kit — Framer Website Kit
+   FileKey: Yu1Q3ntBEZEKgTut0MCWLf
+   Multi-Canvas Layout:
+     Canvas 1 (Hero App 15:4) : ONLY Site Overview & Spatial Delay Hotspots
+     Canvas 2 (#canvas-astar) : Live A* Rebooking Engine + MySQL Write-Back
+     Canvas 3 (#canvas-predict): Pre-Departure Weather Delay ML Simulator
+     Canvas 4 (#canvas-spatial): MySQL 8.0 Spatial R-Tree & Warehouse Audit
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg-black: #020103;
+  --bg-shade: #050208;
+  --purple-badge: #9855ff;
+  --purple-glow: #8c45ff;
+  --purple-bento: #371866;
+  --border-15: rgba(255, 255, 255, 0.15);
+  --border-10: rgba(255, 255, 255, 0.10);
+  --text-white: #ffffff;
+  --text-70: rgba(255, 255, 255, 0.72);
+  --text-60: rgba(255, 255, 255, 0.60);
+  --text-50: rgba(255, 255, 255, 0.50);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-black);
+  color: var(--text-white);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.9em;
+  color: #d8b4fe;
+}
+
+/* ==========================================================================
+   1. Nav/M (33:1211)
+   ========================================================================== */
+.figma-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1440px;
+  margin: 0 auto;
+  gap: 24px;
+  padding: 14px clamp(20px, 4vw, 48px);
+  background: rgba(2, 1, 3, 0.86);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-15);
+  flex-wrap: wrap;
+}
+
+.figma-logo-link {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.figma-logo-img {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.figma-nav-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.2vw, 32px);
+  padding: 8px clamp(20px, 3vw, 40px);
+  border: 1px solid var(--border-15);
+  border-radius: 60px;
+  background: rgba(0, 0, 0, 0.55);
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: var(--text-60);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #ffffff;
+}
+
+.nav-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-nav-toggle {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-15);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.btn-nav-toggle:hover {
+  background: rgba(140, 69, 255, 0.28);
+}
+
+.figma-cta-outer {
+  border: 1px solid var(--border-15);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figma-cta-purple {
+  position: relative;
+  height: 32px;
+  padding: 2px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-15);
+  background: rgba(140, 69, 255, 0.42);
+  backdrop-filter: blur(7px);
+  box-shadow: inset 0px 0px 6px 3px rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 26px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   2. Hero (33:2112) + Canvas 1 (Site Overview & Hotspots)
+   ========================================================================== */
+.figma-hero {
+  position: relative;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 72px clamp(16px, 3vw, 40px) 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-circles {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1032px, 96vw);
+  height: min(1032px, 96vw);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.circle-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ring-outer { width: 100%; height: 100%; }
+.ring-mid   { width: 77%;  height: 77%;  border-style: dashed; border-color: rgba(255, 255, 255, 0.06); }
+.ring-inner { width: 55%;  height: 55%; }
+
+.circle-node {
+  position: absolute;
+  top: 18%;
+  left: 16%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 20%, transparent 70%);
+}
+
+.hero-blur-large {
+  position: absolute;
+  top: 140px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(860px, 90vw);
+  height: min(860px, 90vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(140, 69, 255, 0.36) 0%, rgba(96, 42, 154, 0.14) 48%, transparent 72%);
+  filter: blur(45px);
+}
+
+.hero-blur-core {
+  position: absolute;
+  top: 250px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(580px, 75vw);
+  height: min(580px, 75vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(152, 85, 255, 0.45) 0%, transparent 68%);
+  filter: blur(30px);
+}
+
+/* Badge/M (33:1229) */
+.figma-badge-m {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #000000;
+  border: 1px solid var(--border-15);
+  border-radius: 50px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.figma-badge-s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  height: 20px;
+  border-radius: 40px;
+  background: var(--purple-badge);
+  color: #000000;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.figma-badge-text {
+  font-size: clamp(13px, 1.5vw, 15.5px);
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--purple-badge);
+}
+
+/* Heading 1 (1:5) */
+.figma-h1 {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(42px, 6.2vw, 82px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #ffffff 54.17%, #b372cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 20px;
+}
+
+/* Body L (1:6) */
+.figma-hero-body {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(16px, 1.8vw, 20px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 640px;
+  margin-bottom: 26px;
+}
+
+/* Hero White CTA Frame (15:18 + 15:54) */
+.figma-hero-cta-frame {
+  position: relative;
+  z-index: 2;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border-10);
+  margin-bottom: 52px;
+}
+
+.figma-cta-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 22px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 31px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.figma-cta-white:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.45);
+}
+
+/* ==========================================================================
+   CANVAS 1 : HERO APP WINDOW (15:4) — Site Overview & Spatial Hotspots
+   ========================================================================== */
+.figma-app-outer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1420px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-15);
+  background: linear-gradient(-90deg, rgb(13, 7, 24) 0%, rgba(15, 8, 27, 0.45) 47.85%, rgb(11, 6, 20) 100%);
+  box-shadow:
+    0px -20px 70px 0px rgba(140, 69, 255, 0.25),
+    0px -19px 70px 0px rgba(140, 69, 255, 0.40),
+    0px 30px 90px 0px rgba(0, 0, 0, 0.85);
+  text-align: left;
+}
+
+.figma-app-inner {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  border-radius: 10px;
+  border: 1px solid var(--border-10);
+  background: #08040f;
+  overflow: hidden;
+  transition: grid-template-columns 0.25s ease;
+}
+
+.figma-app-inner.sidebar-collapsed {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+.figma-app-inner.sidebar-collapsed .app-sidebar {
+  padding: 0;
+  border-right: none;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* App Left Sidebar */
+.app-sidebar {
+  border-right: 1px solid var(--border-10);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(5, 2, 10, 0.82);
+  transition: all 0.25s ease;
+}
+
+.window-dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding-left: 4px;
+}
+
+.wdot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.wdot-red    { background: #ed6a5e; }
+.wdot-yellow { background: #f4bf4f; }
+.wdot-green  { background: #61c554; }
+
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-50);
+  padding: 0 8px 6px;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-70);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.side-item:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.side-item.active {
+  color: #ffffff;
+  font-weight: 500;
+  background: rgba(140, 69, 255, 0.16);
+  border-color: rgba(152, 85, 255, 0.42);
+}
+
+/* Selected Airport Card in Sidebar */
+.sidebar-airport-card {
+  margin-top: 22px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(152, 85, 255, 0.32);
+  background: linear-gradient(180deg, rgba(35, 16, 66, 0.55) 0%, rgba(11, 5, 22, 0.85) 100%);
+}
+
+.sac-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c084fc;
+  margin-bottom: 4px;
+}
+
+.sac-code {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.sac-loc {
+  font-size: 11.5px;
+  color: var(--text-60);
+  margin-bottom: 10px;
+}
+
+.sac-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.sac-metrics span {
+  display: block;
+  color: var(--text-50);
+  font-size: 10.5px;
+}
+
+.sac-metrics strong {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-credits {
+  margin-top: 22px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-10);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.credit-title {
+  font-weight: 600;
+  color: #d8b4fe;
+  margin-bottom: 4px;
+}
+
+.credit-names {
+  color: var(--text-70);
+}
+
+.credit-db {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #34d399;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* App Right Main Content */
+.app-main {
+  padding: clamp(22px, 2.5vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-x: hidden;
+}
+
+.app-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-10);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-sidebar-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-15);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-white);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.btn-sidebar-toggle:hover {
+  background: rgba(140, 69, 255, 0.25);
+}
+
+.app-view-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.app-view-url {
+  font-size: 12.5px;
+  color: var(--text-50);
+  margin-top: 2px;
+}
+
+.app-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.date-pill {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-15);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12.5px;
+  color: var(--text-70);
+  white-space: nowrap;
+}
+
+.topbar-orb {
+  border-radius: 8px;
+}
+
+/* Global Slicers — Single Clean Row (4 Dropdowns + 1 Button) */
+.app-slicers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 14px;
+  align-items: end;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-10);
+}
+
+.slicer-item label,
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-70);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+select,
+input[type="number"],
+input[type="text"] {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-15);
+  background: #0d0718;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+select:focus,
+input:focus {
+  border-color: var(--purple-badge);
+  box-shadow: 0 0 0 3px rgba(152, 85, 255, 0.2);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--purple-badge);
+  margin-top: 4px;
+}
+
+.btn-slicer-reset {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-slicer-reset:hover {
+  background: rgba(140, 69, 255, 0.25);
+}
+
+/* 5 KPI Cards — Single Line Values (No Wrapping on "min") */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-card {
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-10);
+  background: linear-gradient(180deg, rgba(26, 13, 48, 0.65) 0%, rgba(10, 5, 18, 0.92) 100%);
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--text-60);
+  display: block;
+  white-space: nowrap;
+}
+
+.kpi-val-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.kpi-value {
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpi-delta {
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.delta-pos     { color: #34d399; }
+.delta-neg     { color: #f87171; }
+.delta-neutral { color: #c084fc; }
+
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--text-50);
+  display: block;
+}
+
+/* Panels & Custom Self-Contained SVG US Aviation Map */
+.app-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 20px;
+}
+
+.app-panel {
+  min-width: 0;
+  padding: 22px 24px;
+  border-radius: 10px;
+  border: 1px solid var(--border-10);
+  background: rgba(13, 7, 24, 0.68);
+}
+
+.panel-header {
+  margin-bottom: 16px;
+}
+
+.panel-header h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.panel-header p {
+  font-size: 12.5px;
+  color: var(--text-50);
+  margin-top: 3px;
+}
+
+.svg-map-canvas {
+  width: 100%;
+  aspect-ratio: 760 / 350;
+  min-height: 220px;
+  max-height: 380px;
+  border-radius: 8px;
+  border: 1px solid rgba(152, 85, 255, 0.25);
+  background: radial-gradient(circle at 50% 45%, #130926 0%, #06030d 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+.svg-map-canvas svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.legend-inline {
+  display: flex;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--text-60);
+  flex-wrap: wrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+/* Bars & Tables */
+.bars-container {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 130px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.bar-track {
+  height: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 5px;
+  display: flex;
+  overflow: hidden;
+}
+
+.bar-seg { height: 100%; }
+
+.bar-meta {
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-60);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.matrix-table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix-table th,
+.matrix-table td,
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+}
+
+.matrix-table td.cell-num {
+  text-align: center;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.data-table th {
+  color: var(--text-70);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+/* Weather Cards Grid */
+.wx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.wx-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.wx-card {
+  padding: 16px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border-10);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.wx-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.wx-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-60);
+}
+
+.wx-metrics strong { color: #ffffff; }
+
+/* ==========================================================================
+   DEDICATED CANVASES 2, 3, 4 BELOW HERO (A* Rebooking, Weather ML, Spatial)
+   ========================================================================== */
+.dedicated-section {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 72px clamp(16px, 3vw, 40px) 24px;
+}
+
+.section-intro {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 36px;
+}
+
+.section-h2 {
+  font-size: clamp(32px, 4.2vw, 52px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  background: linear-gradient(180deg, #ffffff 50%, #b372cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 14px;
+}
+
+.section-sub-p {
+  font-size: 16px;
+  color: var(--text-70);
+  line-height: 1.65;
+}
+
+.canvas-shell {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--border-15);
+  background: linear-gradient(180deg, rgba(20, 10, 38, 0.85) 0%, rgba(7, 3, 14, 0.96) 100%);
+  box-shadow:
+    0px -12px 50px 0px rgba(140, 69, 255, 0.22),
+    0px 24px 70px 0px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+.canvas-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: rgba(5, 2, 10, 0.85);
+  border-bottom: 1px solid var(--border-10);
+  flex-wrap: wrap;
+}
+
+.canvas-topbar .window-dots {
+  margin-bottom: 0;
+}
+
+.canvas-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-white);
+}
+
+.canvas-body {
+  padding: clamp(20px, 2.5vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sub-divider {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c084fc;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 14px 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-10);
+}
+
+/* Forms & Buttons */
+.form-group { margin-bottom: 12px; }
+.form-row-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.form-row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  margin: 10px 0 14px;
+  cursor: pointer;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-figma-purple {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border-15);
+  background: rgba(140, 69, 255, 0.45);
+  box-shadow: inset 0px 0px 6px 3px rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.btn-figma-purple:hover {
+  background: rgba(140, 69, 255, 0.65);
+  transform: translateY(-1px);
+}
+
+.btn-figma-white {
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #ffffff;
+  color: #000000;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.btn-figma-white:hover {
+  transform: translateY(-1px);
+}
+
+.astar-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.route-card {
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-10);
+  border-left: 4px solid var(--purple-badge);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.route-card.rank-1 { border-left-color: #10b981; }
+.route-card.rank-2 { border-left-color: #a855f7; }
+.route-card.rank-3 { border-left-color: #f59e0b; }
+
+.route-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.route-meta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-60);
+}
+
+.formula-box,
+.sql-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-10);
+  background: #030106;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #d8b4fe;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.toast {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  font-size: 12.5px;
+}
+.hidden { display: none; }
+
+.predict-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gauge-banner {
+  padding: 22px;
+  border-radius: 10px;
+  border: 1px solid var(--border-15);
+  background: linear-gradient(180deg, rgba(55, 24, 102, 0.5) 0%, rgba(0, 0, 0, 0.6) 100%);
+  text-align: center;
+}
+
+.gauge-pct {
+  font-size: 42px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.figures-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.figures-grid img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border-10);
+}
+
+/* ==========================================================================
+   Bento Section (33:2115), Features (33:2116), CTA (33:2122), Footer (33:2131)
+   ========================================================================== */
+.figma-bento-section {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 96px clamp(20px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+
+.figma-h3 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-align: center;
+  max-width: 660px;
+}
+
+.bento-row {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+}
+
+.bento-row-1 {
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2.1fr);
+}
+
+.bento-row-2 {
+  grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr);
+}
+
+.bento-narrow {
+  min-height: 410px;
+  border-radius: 12px;
+  border: 1px solid var(--border-15);
+  background: rgba(255, 255, 255, 0.015);
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bento-3d-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+}
+
+.bento-3d-img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bento-wide {
+  position: relative;
+  min-height: 410px;
+  border-radius: 12px;
+  border: 1px solid var(--border-15);
+  background: linear-gradient(180deg, #000000 0%, #371866 100%);
+  overflow: hidden;
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.bento-wide-preview {
+  position: relative;
+  z-index: 1;
+  border-radius: 10px;
+  border: 1px solid var(--border-10);
+  background: rgba(8, 4, 15, 0.9);
+  padding: 18px 22px;
+}
+
+.preview-window-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-60);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-10);
+  margin-bottom: 14px;
+}
+
+.preview-stat { color: #c084fc; font-weight: 500; }
+
+.preview-metric-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.pm-label { font-size: 12px; color: var(--text-50); }
+.pm-val { font-size: 24px; font-weight: 600; margin: 4px 0 10px; }
+.pm-val small { font-size: 12px; color: #34d399; font-weight: 400; }
+.pm-svg { width: 100%; height: 80px; }
+.pm-svg-wide { width: 100%; height: 145px; }
+.pm-list { list-style: none; margin-top: 8px; font-size: 12.5px; color: var(--text-70); line-height: 1.8; }
+
+.bento-wide-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(3, 1, 6, 0) 35%, rgba(54, 23, 100, 0.82) 95%);
+  pointer-events: none;
+}
+
+.bento-copy { position: relative; z-index: 2; }
+.bento-copy h4 { font-size: 17px; font-weight: 500; line-height: 28px; color: #ffffff; margin-bottom: 4px; }
+.bento-copy p { font-size: 15px; font-weight: 400; line-height: 1.6; color: var(--text-70); max-width: 440px; }
+
+.figma-features {
+  border-top: 1px solid var(--border-15);
+  border-bottom: 1px solid var(--border-15);
+  background: linear-gradient(118.44deg, rgb(25, 13, 46) 0.54%, rgb(2, 1, 3) 99.46%);
+  padding: 96px clamp(20px, 4vw, 56px);
+}
+
+.figma-features-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.figma-h2 {
+  font-size: clamp(36px, 4.5vw, 56px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.84px;
+  color: #ffffff;
+}
+
+.features-grid-3x3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 44px 56px;
+}
+
+.feature-item { display: flex; flex-direction: column; gap: 10px; }
+.feature-head { display: flex; align-items: center; gap: 9px; }
+.feature-head h5 { font-size: 16px; font-weight: 500; line-height: 28px; color: #ffffff; }
+.feature-item p { font-size: 15.5px; font-weight: 400; line-height: 1.65; color: var(--text-70); }
+
+.figma-cta-section {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 84px clamp(20px, 4vw, 56px);
+}
+
+.figma-cta-card {
+  position: relative;
+  max-width: 1240px;
+  min-height: 440px;
+  margin: 0 auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 56px 24px;
+}
+
+.cta-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 55px 55px;
+  mask-image: linear-gradient(180deg, #000 15%, transparent 98%);
+  pointer-events: none;
+}
+
+.cta-top-glow {
+  position: absolute;
+  top: -210px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(686px, 90vw);
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(140, 69, 255, 0.52) 0%, rgba(96, 42, 154, 0.18) 50%, transparent 72%);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.figma-cta-h2 {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(34px, 4.5vw, 56px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.84px;
+  margin-bottom: 28px;
+}
+
+.figma-cta-form {
+  position: relative;
+  z-index: 2;
+  width: 420px;
+  max-width: 100%;
+  padding: 5px 5px 5px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-15);
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.figma-cta-form input {
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  color: #ffffff;
+  padding: 6px 0;
+}
+
+.figma-cta-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--text-50);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.figma-footer {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 48px clamp(20px, 4vw, 56px);
+  border-top: 1px solid var(--border-15);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 48px;
+}
+
+.footer-left { display: flex; flex-direction: column; gap: 18px; max-width: 380px; }
+.footer-team { font-size: 13px; line-height: 1.65; color: var(--text-50); }
+.footer-team strong { color: var(--text-70); }
+.footer-socials { display: flex; gap: 24px; margin-top: 8px; }
+.footer-cols { display: flex; gap: clamp(32px, 4.5vw, 72px); flex-wrap: wrap; }
+.footer-col { display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; line-height: 24px; }
+.footer-col h6 { font-size: 13.5px; font-weight: 600; color: #ffffff; }
+.footer-col a { color: var(--text-50); text-decoration: none; }
+.footer-col a:hover { color: #ffffff; }
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Desktop -> Laptop -> Tablet -> Mobile)
+   ========================================================================== */
+
+/* Laptop / Medium Desktop */
+@media (max-width: 1240px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .figma-nav {
+    gap: 14px;
+  }
+  .figma-nav-pill {
+    gap: 14px;
+    padding: 8px 18px;
+  }
+}
+
+/* Tablet Landscape & Narrow Desktop */
+@media (max-width: 1120px) {
+  .figma-app-inner {
+    grid-template-columns: 1fr;
+  }
+  .figma-app-inner.sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+  .figma-app-inner.sidebar-collapsed .app-sidebar {
+    display: none;
+  }
+  .app-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border-10);
+    padding: 18px;
+  }
+  .sidebar-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .side-item {
+    width: auto;
+    flex: 1 1 180px;
+  }
+  .app-slicers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .btn-slicer-reset {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+  .bento-row-1,
+  .bento-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet Portrait & Mobile Nav Drawer */
+@media (max-width: 960px) {
+  .figma-nav {
+    position: sticky;
+    padding: 12px 18px;
+    gap: 12px;
+  }
+  .btn-nav-toggle {
+    display: inline-flex;
+  }
+  .figma-nav-pill {
+    display: none;
+    order: 3;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(10, 5, 20, 0.96);
+  }
+  .figma-nav-pill.nav-open {
+    display: flex;
+  }
+  .figma-nav-pill .nav-link {
+    padding: 8px 10px;
+    border-radius: 8px;
+    justify-content: space-between;
+  }
+  .figma-nav-pill .nav-link:hover,
+  .figma-nav-pill .nav-link.active {
+    background: rgba(140, 69, 255, 0.16);
+  }
+  .app-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .date-pill {
+    white-space: normal;
+    line-height: 1.4;
+    font-size: 12px;
+  }
+  .app-topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dedicated-section {
+    padding: 48px 16px 20px;
+  }
+  .figma-bento-section,
+  .figma-features,
+  .figma-cta-section {
+    padding: 56px 18px;
+  }
+}
+
+/* Mobile (Phones <= 640px) */
+@media (max-width: 640px) {
+  .figma-nav {
+    padding: 10px 14px;
+  }
+  .figma-cta-outer {
+    padding: 4px;
+  }
+  .figma-cta-purple {
+    font-size: 11.5px;
+    padding: 2px 10px;
+    height: 28px;
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .figma-hero {
+    padding: 40px 12px 44px;
+  }
+  .figma-badge-m {
+    padding: 6px 12px;
+    gap: 6px;
+  }
+  .figma-hero-cta-frame {
+    margin-bottom: 32px;
+  }
+  .figma-app-outer {
+    padding: 8px;
+    border-radius: 12px;
+  }
+  .app-main {
+    padding: 14px 12px;
+    gap: 14px;
+  }
+  .app-topbar {
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+  .app-view-title {
+    font-size: 14.5px;
+  }
+  .app-view-url {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .topbar-orb {
+    display: none;
+  }
+  .app-slicers {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 10px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 12px 13px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .kpi-value {
+    font-size: 18px;
+  }
+  .kpi-val-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .app-panel {
+    padding: 14px 13px;
+  }
+  .panel-header h3 {
+    font-size: 14px;
+  }
+  .panel-header p {
+    font-size: 11.5px;
+  }
+  .bar-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    font-size: 12px;
+  }
+  .bar-track {
+    grid-column: 1 / -1;
+    height: 16px;
+  }
+  .matrix-table th,
+  .matrix-table td,
+  .data-table th,
+  .data-table td {
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
+  .canvas-topbar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .canvas-title {
+    font-size: 13px;
+  }
+  .canvas-body {
+    padding: 14px 12px;
+    gap: 14px;
+  }
+  .form-row-3,
+  .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .btn-row {
+    flex-direction: column;
+  }
+  .btn-row > button {
+    width: 100%;
+    text-align: center;
+  }
+  .wx-grid-4,
+  .wx-grid {
+    grid-template-columns: 1fr;
+  }
+  .figures-grid {
+    grid-template-columns: 1fr;
+  }
+  .bento-narrow,
+  .bento-wide {
+    min-height: auto;
+    padding: 22px 18px;
+  }
+  .bento-3d-wrap {
+    height: 160px;
+  }
+  .bento-3d-img {
+    max-height: 150px;
+    width: auto;
+  }
+  .features-grid-3x3 {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .figma-cta-card {
+    min-height: 340px;
+    padding: 36px 16px;
+  }
+  .figma-cta-form {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px;
+    gap: 8px;
+  }
+  .figma-cta-form input {
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .figma-cta-form .figma-cta-white {
+    width: 100%;
+  }
+  .figma-footer {
+    padding: 36px 18px;
+    gap: 32px;
+  }
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+    width: 100%;
+  }
+}
+
+/* Extra-small phones (<= 390px) */
+@media (max-width: 390px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-cols {
+    grid-template-columns: 1fr;
+  }
+}
