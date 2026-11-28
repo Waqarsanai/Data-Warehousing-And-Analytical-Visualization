@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, urlparse
 import joblib
 import numpy as np
 import pandas as pd
+from flask import Flask, jsonify, request, send_file
 
 
 def _num(val, digits: int = 2) -> float:
@@ -825,6 +826,94 @@ class WarehouseService:
 
 
 SERVICE: WarehouseService | None = None
+SERVICE_ERROR: str | None = None
+
+flask_app = Flask(__name__)
+
+
+def get_service() -> WarehouseService:
+    global SERVICE, SERVICE_ERROR
+    if SERVICE is None:
+        try:
+            SERVICE = WarehouseService()
+            SERVICE_ERROR = None
+        except Exception as exc:
+            SERVICE_ERROR = str(exc)
+            raise RuntimeError(SERVICE_ERROR) from exc
+    return SERVICE
+
+
+@flask_app.route("/", methods=["GET"])
+@flask_app.route("/index.html", methods=["GET"])
+def vercel_index():
+    return send_file(STATIC_DIR / "index.html")
+
+
+@flask_app.route("/api/meta", methods=["GET"])
+def vercel_meta():
+    try:
+        return jsonify(get_service().get_meta())
+    except Exception as exc:
+        return jsonify({"error": "Warehouse data unavailable", "detail": str(exc)}), 503
+
+
+@flask_app.route("/api/dashboard", methods=["GET"])
+def vercel_dashboard():
+    try:
+        return jsonify(get_service().get_dashboard(
+            month=request.args.get("month", ""),
+            airline=request.args.get("airline", ""),
+            airport=request.args.get("airport", ""),
+            severity=request.args.get("severity", ""),
+        ))
+    except Exception as exc:
+        return jsonify({"error": "Warehouse data unavailable", "detail": str(exc)}), 503
+
+
+@flask_app.route("/api/spatial", methods=["GET"])
+def vercel_spatial():
+    try:
+        return jsonify(get_service().spatial_neighbors(
+            hub_iata=request.args.get("hub", "EWR"),
+            radius_km=float(request.args.get("radius_km", "350")),
+        ))
+    except Exception as exc:
+        return jsonify({"error": "Warehouse data unavailable", "detail": str(exc)}), 503
+
+
+@flask_app.route("/api/astar", methods=["POST"])
+@flask_app.route("/api/astar/commit", methods=["POST"])
+@flask_app.route("/api/predict", methods=["POST"])
+def vercel_post():
+    try:
+        payload = request.get_json(silent=True) or {}
+        service = get_service()
+        if request.path == "/api/astar":
+            return jsonify(service.run_astar(payload))
+        if request.path == "/api/astar/commit":
+            return jsonify(service.commit_rebooking(payload))
+        return jsonify(service.predict_delay(payload))
+    except Exception as exc:
+        return jsonify({"error": "Warehouse data unavailable", "detail": str(exc)}), 503
+
+
+@flask_app.route("/figures/<path:filename>", methods=["GET"])
+def vercel_figure(filename: str):
+    path = (config.FIGURES_DIR / filename).resolve()
+    if not str(path).startswith(str(config.FIGURES_DIR.resolve())) or not path.is_file():
+        return jsonify({"error": "File not found"}), 404
+    return send_file(path)
+
+
+@flask_app.route("/<path:filename>", methods=["GET"])
+def vercel_static(filename: str):
+    path = (STATIC_DIR / filename).resolve()
+    if not str(path).startswith(str(STATIC_DIR.resolve())) or not path.is_file():
+        return jsonify({"error": "File not found"}), 404
+    return send_file(path)
+
+
+app = flask_app
 
 
 class RequestHandler(BaseHTTPRequestHandler):
