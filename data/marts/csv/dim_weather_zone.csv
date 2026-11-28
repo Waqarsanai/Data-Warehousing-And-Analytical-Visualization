@@ -1,0 +1,16 @@
+weather_zone_sk,climate_region,coastal_flag
+1,Alaska,True
+2,Hawaii,True
+3,Northeast,False
+4,Northeast,True
+5,Northwest,False
+6,Northwest,True
+7,Ohio Valley,False
+8,South,False
+9,South,True
+10,Southeast,False
+11,Southeast,True
+12,Southwest,False
+13,Upper Midwest,False
+14,West,False
+15,West,True

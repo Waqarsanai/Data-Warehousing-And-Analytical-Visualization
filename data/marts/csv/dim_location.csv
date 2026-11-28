@@ -1,0 +1,35 @@
+location_sk,city,state,country,iana_timezone
+1,Anchorage,AK,US,America/Anchorage
+2,Arlington,VA,US,America/New_York
+3,Atlanta,GA,US,America/New_York
+4,Austin,TX,US,America/Chicago
+5,Baltimore,MD,US,America/New_York
+6,Boston,MA,US,America/New_York
+7,Charlotte,NC,US,America/New_York
+8,Chicago,IL,US,America/Chicago
+9,Dallas,TX,US,America/Chicago
+10,Dallas-Fort Worth,TX,US,America/Chicago
+11,Denver,CO,US,America/Denver
+12,Detroit,MI,US,America/Detroit
+13,Honolulu,HI,US,Pacific/Honolulu
+14,Houston,TX,US,America/Chicago
+15,Las Vegas,NV,US,America/Los_Angeles
+16,Los Angeles,CA,US,America/Los_Angeles
+17,Miami,FL,US,America/New_York
+18,Minneapolis,MN,US,America/Chicago
+19,Nashville,TN,US,America/Chicago
+20,New Orleans,LA,US,America/Chicago
+21,New York,NY,US,America/New_York
+22,Newark,NJ,US,America/New_York
+23,Oakland,CA,US,America/Los_Angeles
+24,Orlando,FL,US,America/New_York
+25,Philadelphia,PA,US,America/New_York
+26,Phoenix,AZ,US,America/Phoenix
+27,Portland,OR,US,America/Los_Angeles
+28,Raleigh,NC,US,America/New_York
+29,Salt Lake City,UT,US,America/Denver
+30,San Diego,CA,US,America/Los_Angeles
+31,San Francisco,CA,US,America/Los_Angeles
+32,Seattle,WA,US,America/Los_Angeles
+33,St. Louis,MO,US,America/Chicago
+34,Tampa,FL,US,America/New_York
