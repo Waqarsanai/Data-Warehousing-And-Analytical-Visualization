@@ -1,0 +1,23 @@
+.git/
+.gitignore
+__pycache__/
+*.pyc
+.env
+.env.example
+.venv/
+venv/
+node_modules/
+.vscode/
+
+# Data pipeline inputs and intermediate lakehouse layers
+/data/lakehouse/bronze/
+/data/lakehouse/silver/
+/data/raw/
+
+# Development and local-only project assets
+/data/marts/csv/
+powerbi/
+scripts/
+sql/
+tests/
+run_pipeline.py
