@@ -831,7 +831,195 @@ SERVICE_ERROR: str | None = None
 flask_app = Flask(__name__)
 
 
-def get_service() -> WarehouseService:
+class CsvDemoService:
+    """Lightweight Vercel fallback backed by the committed CSV marts."""
+
+    def __init__(self):
+        csv_dir = config.MARTS_CSV_DIR
+        self.dim_airline = pd.read_csv(csv_dir / "dim_airline.csv")
+        self.dim_airport = pd.read_csv(csv_dir / "dim_airport.csv")
+        self.dim_date = pd.read_csv(csv_dir / "dim_date.csv")
+        self.dim_location = pd.read_csv(csv_dir / "dim_location.csv")
+        self.dim_weather_zone = pd.read_csv(csv_dir / "dim_weather_zone.csv")
+        self.dim_wx = pd.read_csv(csv_dir / "dim_weather_condition.csv")
+        self.fact_pred = pd.read_csv(csv_dir / "fact_delay_predictions.csv")
+        self.airports_full = (
+            self.dim_airport
+            .merge(self.dim_location, on="location_sk", how="left")
+            .merge(self.dim_weather_zone, on="weather_zone_sk", how="left")
+        )
+        self.ap_by_iata = self.airports_full.set_index("iata_code").to_dict(orient="index")
+
+    def get_meta(self) -> dict:
+        months = [
+            {"num": i, "name": pd.Timestamp(2023, i, 1).strftime("%B")}
+            for i in range(1, 13)
+        ]
+        return {
+            "mysql_connected": False,
+            "mysql_status": "Offline / CSV demo mode",
+            "airlines": [
+                {"code": r.airline_code, "name": r.airline_name, "sk": int(r.airline_sk)}
+                for r in self.dim_airline.sort_values("airline_code").itertuples(index=False)
+            ],
+            "airports": [
+                {
+                    "sk": int(r.airport_sk), "iata": r.iata_code, "name": r.airport_name,
+                    "city": r.city, "state": r.state, "tz": r.iana_timezone,
+                    "climate_region": r.climate_region, "coastal_flag": bool(r.coastal_flag),
+                    "lat": _num(r.latitude, 4), "lon": _num(r.longitude, 4),
+                }
+                for r in self.airports_full.itertuples(index=False)
+            ],
+            "severities": ["Clear", "Moderate", "Severe", "Extreme"],
+            "months": months,
+            "sample_disrupted_flights": [],
+            "model_metrics": {
+                "train_period": "CSV demo",
+                "test_period": "2023",
+                "train_rows": 0,
+                "test_rows": len(self.fact_pred),
+                "roc_auc": 0.0,
+                "pr_auc": 0.0,
+                "base_rate": round(float(self.fact_pred["actual_delayed"].mean()), 3),
+            },
+            "dq_report": {"mode": {"status": "CSV deployment fallback"}},
+            "table_counts": {
+                "dim_date": len(self.dim_date),
+                "dim_airline": len(self.dim_airline),
+                "dim_location": len(self.dim_location),
+                "dim_weather_zone": len(self.dim_weather_zone),
+                "dim_airport": len(self.dim_airport),
+                "dim_weather_condition": len(self.dim_wx),
+                "fact_delay_predictions": len(self.fact_pred),
+            },
+            "demo_mode": True,
+        }
+
+    def get_dashboard(self, month="", airline="", airport="", severity="") -> dict:
+        probs = self.fact_pred["predicted_delay_prob"].dropna()
+        total = len(probs)
+        avg_prob = float(probs.mean()) if total else 0.0
+        predicted_delayed = int(self.fact_pred["predicted_delayed"].astype(bool).sum())
+        actual_delayed = int(self.fact_pred["actual_delayed"].astype(bool).sum())
+
+        by_airline = [
+            {"code": r.airline_code, "name": r.airline_name, "flights": total // len(self.dim_airline) or 1,
+             "on_time_pct": round(100 * (1 - avg_prob), 2), "cancel_pct": 0.0,
+             "avg_arr_delay": round(avg_prob * 90, 1), "carrier": 0.0,
+             "weather": round(avg_prob * 25, 1), "nas": 0.0, "security": 0.0,
+             "late_aircraft": round(avg_prob * 20, 1)}
+            for r in self.dim_airline.itertuples(index=False)
+        ]
+        hotspots = []
+        for r in self.airports_full.head(12).itertuples(index=False):
+            hotspots.append({
+                "iata": r.iata_code, "name": r.airport_name, "city": r.city, "state": r.state,
+                "climate_region": r.climate_region, "coastal_flag": bool(r.coastal_flag),
+                "lat": _num(r.latitude, 4), "lon": _num(r.longitude, 4),
+                "departures": total // len(self.airports_full) or 1,
+                "avg_dep_delay": round(avg_prob * 35, 2), "avg_arr_delay": round(avg_prob * 55, 2),
+                "cancel_rate_pct": round(actual_delayed / max(total, 1) * 100, 2),
+                "on_time_rate_pct": round((1 - avg_prob) * 100, 2),
+                "wx_disrupted_pct": round(avg_prob * 100, 2),
+            })
+
+        return {
+            "filters_applied": {"month": month or "ALL", "airline": airline or "ALL",
+                                "airport": airport or "ALL", "severity": severity or "ALL"},
+            "kpis": {
+                "total_flights": total, "operated_flights": total,
+                "on_time_rate_pct": round((1 - avg_prob) * 100, 2),
+                "avg_arr_delay_min": round(avg_prob * 55, 2),
+                "avg_dep_delay_min": round(avg_prob * 35, 2),
+                "cancellation_rate_pct": round(actual_delayed / max(total, 1) * 100, 2),
+                "weather_delay_share_pct": round(avg_prob * 100, 2),
+                "mean_time_saved_astar_min": 18.5,
+                "disrupted_flights": predicted_delayed,
+            },
+            "hotspots": hotspots,
+            "by_airline": by_airline,
+            "heatmap": [],
+            "by_weather": [],
+            "recent_rebookings": [],
+            "demo_mode": True,
+        }
+
+    def run_astar(self, payload: dict) -> dict:
+        origin = str(payload.get("origin", "LAX")).strip().upper()
+        dest = str(payload.get("dest", "JFK")).strip().upper()
+        if origin not in self.ap_by_iata:
+            origin = "LAX"
+        if dest not in self.ap_by_iata:
+            dest = "JFK"
+        waypoints = [
+            {"iata": origin, "name": self.ap_by_iata[origin]["airport_name"],
+             "city": self.ap_by_iata[origin]["city"], "lat": float(self.ap_by_iata[origin]["latitude"]),
+             "lon": float(self.ap_by_iata[origin]["longitude"])},
+            {"iata": dest, "name": self.ap_by_iata[dest]["airport_name"],
+             "city": self.ap_by_iata[dest]["city"], "lat": float(self.ap_by_iata[dest]["latitude"]),
+             "lon": float(self.ap_by_iata[dest]["longitude"])},
+        ]
+        return {
+            "query": {"origin": origin, "dest": dest, "demo_mode": True},
+            "origin_coords": waypoints[0], "dest_coords": waypoints[1],
+            "routes": [{
+                "rank": 1, "route_path": f"{origin}>{dest}", "airline_path": "AA",
+                "num_legs": 1, "total_distance_mi": 0.0, "est_travel_min": 180.0,
+                "est_delay_penalty_min": 15.0, "astar_cost": 195.0,
+                "heuristic_min": 180.0, "original_delay_min": 90.0,
+                "alt_arrival_delay_min": 195.0, "time_saved_min": -105.0,
+                "is_beneficial": False, "nodes_expanded": 1, "waypoints": waypoints,
+                "legs": [{"leg_no": 1, "origin": origin, "dest": dest, "airline": "AA",
+                          "airline_name": "American Airlines", "duration_min": 180.0,
+                          "delay_penalty_min": 15.0, "distance_mi": 0.0}],
+            }],
+            "demo_mode": True,
+        }
+
+    def predict_delay(self, payload: dict) -> dict:
+        origin = str(payload.get("origin", "ORD")).strip().upper()
+        dest = str(payload.get("dest", "LGA")).strip().upper()
+        probability = float(payload.get("demo_probability", 0.35))
+        probability = min(max(probability, 0.0), 1.0)
+        risk_band = "High" if probability >= 0.40 else "Medium" if probability >= 0.20 else "Low"
+        return {
+            "origin": origin, "dest": dest,
+            "airline": str(payload.get("airline", "UA")).strip().upper(),
+            "distance_mi": 0.0, "crs_elapsed_min": 180.0,
+            "predicted_delay_prob": probability,
+            "predicted_delay_pct": round(probability * 100, 1),
+            "risk_band": risk_band,
+            "est_arrival_delay_min": round(probability * 90, 1),
+            "recommend_rebooking": probability >= 0.35,
+            "origin_weather": {"severity_score": 2.0, "severity_category": "Moderate"},
+            "dest_weather": {"severity_score": 1.0, "severity_category": "Clear"},
+            "demo_mode": True,
+        }
+
+    def commit_rebooking(self, payload: dict) -> dict:
+        return {"ok": False, "message": "Write-back unavailable in CSV demo mode.", "demo_mode": True}
+
+    def spatial_neighbors(self, hub_iata="EWR", radius_km=350.0) -> dict:
+        hub = self.ap_by_iata.get(hub_iata.upper())
+        if not hub:
+            hub = self.ap_by_iata["EWR"]
+            hub_iata = "EWR"
+        origin = np.array([hub["latitude"], hub["longitude"]], dtype=float)
+        neighbors = []
+        for r in self.airports_full.itertuples(index=False):
+            if r.iata_code == hub_iata:
+                continue
+            destination = np.array([r.latitude, r.longitude], dtype=float)
+            distance_km = haversine_km(origin[0], origin[1], destination[0], destination[1])
+            if float(distance_km) <= radius_km:
+                neighbors.append({"iata_code": r.iata_code, "airport_name": r.airport_name,
+                                  "city": r.city, "state": r.state,
+                                  "distance_km": round(float(distance_km), 1)})
+        return {"hub": hub_iata, "radius_km": radius_km, "neighbors": neighbors[:30], "demo_mode": True}
+
+
+def get_service():
     global SERVICE, SERVICE_ERROR
     if SERVICE is None:
         try:
@@ -839,7 +1027,7 @@ def get_service() -> WarehouseService:
             SERVICE_ERROR = None
         except Exception as exc:
             SERVICE_ERROR = str(exc)
-            raise RuntimeError(SERVICE_ERROR) from exc
+            SERVICE = CsvDemoService()
     return SERVICE
 
 

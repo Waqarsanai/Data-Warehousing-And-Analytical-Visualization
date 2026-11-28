@@ -15,7 +15,6 @@ node_modules/
 /data/raw/
 
 # Development and local-only project assets
-/data/marts/csv/
 powerbi/
 scripts/
 sql/
